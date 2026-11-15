@@ -56,7 +56,7 @@ public sealed class Lexer
         _state.InterpolatedStringIsMultiline = false;
         _state.InterpolationMode = false;
         _state.LexCommand = behavior != LexerBehavior.Json;
-        Inclusions = new List<Inclusion>(inclusions);
+        Inclusions = [.. inclusions];
     }
 
     public void SetSource(Source source, int line = 1)
@@ -813,17 +813,17 @@ public sealed class Lexer
         if (previous.IsVerticalWhitespace())
         {
             // handle the `\r\n` case
-            if (_state is { PreviousChar: '\r', CurrentChar: '\n' })
+            if (!(previous == '\r' && _state.CurrentChar == '\n'))
             {
-                _state.PreviousChar = '\n';
+                /*_state.PreviousChar = '\n';
                 _state.Cursor.End++;
                 _state.CurrentChar = Source.Text.Length > _state.Cursor.End 
                     ? Source.Text[_state.Cursor.End] 
-                    : '\0';
+                    : '\0';*/
+                _state.Line++;
+                _state.ColumnCursor.Start = 0;
+                _state.ColumnCursor.End = 1;
             }
-            _state.Line++;
-            _state.ColumnCursor.Start = 0;
-            _state.ColumnCursor.End = 1;
             _state.AdjustedLineStart = _state.Cursor.End;
             _state.LineStart = _state.Cursor.End;
         }
